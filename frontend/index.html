@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Crop Insurance Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fas fa-wheat-awn text-white"></i></div>
+            <span>CropGuard AI</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="#" class="nav-link active" onclick="showSection('dashboard')"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li class="nav-item"><a href="farmers.html" class="nav-link"><i class="fas fa-users"></i> <span>Farmers</span></a></li>
+            <li class="nav-item"><a href="claims.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> <span>Claims & Weather</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="showSection('trends')"><i class="fas fa-chart-line"></i> <span>Market Trends</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="showSection('settings')"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <div class="welcome-text">
+                <h1 id="page-title">Agricultural Intelligence Dashboard</h1>
+                <p id="page-subtitle">Monitoring farmer welfare, price volatility, and insurance claim eligibility.</p>
+            </div>
+            <button class="sync-btn" id="sync-btn" onclick="syncRealTimeData()">
+                <i class="fas fa-sync" id="sync-icon"></i>
+                <span id="sync-text">Sync Live Data</span>
+            </button>
+        </header>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="page-section active">
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon bg-blue"><i class="fas fa-user-friends"></i></div>
+                    <div class="stat-value" id="stat-farmers">0</div>
+                    <div class="stat-label">Total Farmers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-amber"><i class="fas fa-clock"></i></div>
+                    <div class="stat-value" id="stat-pending">0</div>
+                    <div class="stat-label">Pending Claims</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-rose"><i class="fas fa-triangle-exclamation"></i></div>
+                    <div class="stat-value" id="stat-distress">0</div>
+                    <div class="stat-label">Price Distress Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-emerald"><i class="fas fa-hand-holding-dollar"></i></div>
+                    <div class="stat-value" id="stat-payout">₹0</div>
+                    <div class="stat-label">Total Payout Disbursed</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="left-col">
+                    <div class="card">
+                        <div class="card-title">Farmer Welfare & Eligibility Matrix <span class="badge badge-info" id="farmer-count-badge">0 Farmers</span></div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr><th>Farmer Name</th><th>District</th><th>Policy Status</th><th>Distress Status</th><th>Eligible Schemes</th></tr>
+                                </thead>
+                                <tbody id="analysis-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-col">
+                    <div class="card">
+                        <div class="card-title" style="color: var(--danger);">Critical Distress Alerts <i class="fas fa-bell"></i></div>
+                        <ul class="alert-list" id="distress-alerts"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Farmers Section -->
+        <div id="farmers-section" class="page-section">
+            <div class="card">
+                <div class="card-title">Detailed Farmer Records</div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>District</th><th>Land Area (ha)</th><th>Policy Applied?</th><th>Policies</th><th>Claims</th></tr></thead>
+                        <tbody id="farmers-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims Section -->
+        <div id="claims-section" class="page-section">
+            <div class="card">
+                <div class="card-title">Insurance Claims & Weather Reason</div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Claim ID</th><th>Farmer</th><th>District</th><th>Status</th><th>Rainfall (mm)</th><th>Reason</th><th>Payout</th></tr></thead>
+                        <tbody id="claims-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trends Section -->
+        <div id="trends-section" class="page-section">
+            <div class="dashboard-grid">
+                <div class="left-col">
+                    <div class="card">
+                        <div class="card-title">Market Price Volatility</div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>Crop</th><th>District</th><th>Modal Price</th><th>MSP</th><th>Status</th></tr></thead>
+                                <tbody id="trends-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-col">
+                    <div class="card">
+                        <div class="card-title">Scheme Enrollment</div>
+                        <canvas id="schemeChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="page-section">
+            <div class="card">
+                <div class="card-title">System Settings</div>
+                <p style="padding: 1rem; color: var(--text-muted);">Database connection and synchronization settings can be configured here.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        let schemeChartInstance = null;
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('onclick') && link.getAttribute('onclick').includes(sectionId)) link.classList.add('active');
+            });
+
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId + '-section').classList.add('active');
+
+            const titles = {
+                dashboard: ["Agricultural Intelligence Dashboard", "Monitoring farmer welfare and eligibility."],
+                farmers: ["Farmer Directory", "Comprehensive records of all registered farmers."],
+                claims: ["Claims & Weather Analysis", "Verifying claims against weather data and rainfall reasons."],
+                trends: ["Market Price Trends", "Tracking crop price volatility and MSP compliance."],
+                settings: ["Settings", "Configure your intelligence parameters."]
+            };
+            document.getElementById('page-title').textContent = titles[sectionId][0];
+            document.getElementById('page-subtitle').textContent = titles[sectionId][1];
+
+            if(sectionId === 'farmers') loadDetailedFarmers();
+            if(sectionId === 'claims') loadDetailedClaims();
+            if(sectionId === 'trends') { loadDetailedTrends(); loadSchemeChart(); }
+        }
+
+        async function init() {
+            loadStats();
+            loadFarmerAnalysis();
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API}/stats`);
+                const d = await res.json();
+                document.getElementById('stat-farmers').textContent = d.total_farmers || 0;
+                document.getElementById('stat-pending').textContent = d.pending_claims || 0;
+                document.getElementById('stat-distress').textContent = d.distress_records || 0;
+                document.getElementById('stat-payout').textContent = '₹' + Number(d.total_payout || 0).toLocaleString('en-IN');
+            } catch (e) { console.error("Stats Error:", e); }
+        }
+
+        async function loadFarmerAnalysis() {
+            try {
+                const res = await fetch(`${API}/farmers/analysis`);
+                const data = await res.json();
+                
+                // Update badge count
+                const badge = document.getElementById('farmer-count-badge');
+                if(badge) badge.textContent = `${data.length} Farmers`;
+
+                const tbody = document.getElementById('analysis-body');
+                const alertList = document.getElementById('distress-alerts');
+                if(!tbody) return;
+                tbody.innerHTML = ''; 
+                if(alertList) alertList.innerHTML = '';
+
+                data.forEach(f => {
+                    const distressClass = f.is_under_distress ? 'badge-danger' : 'badge-success';
+                    const policyClass = f.has_policy ? 'badge-success' : 'badge-info';
+                    const schemesHtml = f.eligible_schemes.map(s => `<span class="badge badge-info" style="margin-right:4px;">${s}</span>`).join('');
+                    
+                    tbody.innerHTML += `<tr>
+                        <td style="font-weight:600;">${f.name}</td>
+                        <td>${f.district}</td>
+                        <td><span class="badge ${policyClass}">${f.has_policy ? 'Applied' : 'Not Applied'}</span></td>
+                        <td><span class="badge ${distressClass}">${f.is_under_distress ? 'Distress' : 'Stable'}</span></td>
+                        <td>${schemesHtml}</td>
+                    </tr>`;
+                    
+                    if (f.is_under_distress && alertList) {
+                        alertList.innerHTML += `<li class="alert-item"><div class="alert-info"><h4>${f.name}</h4><p>${f.distress_reasons.join(', ')}</p></div></li>`;
+                    }
+                });
+            } catch (e) { console.error("Analysis Error:", e); }
+        }
+
+        async function loadDetailedFarmers() {
+            try {
+                const res = await fetch(`${API}/farmers/analysis`);
+                const data = await res.json();
+                const tbody = document.getElementById('farmers-table-body');
+                if(!tbody) return;
+                tbody.innerHTML = data.map(f => `<tr>
+                    <td>${f.farmer_id}</td>
+                    <td style="font-weight:600;">${f.name}</td>
+                    <td>${f.district}</td>
+                    <td>${f.land_area}</td>
+                    <td><span class="badge ${f.has_policy ? 'badge-success' : 'badge-info'}">${f.has_policy ? 'YES' : 'NO'}</span></td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>`).join('');
+            } catch (e) {}
+        }
+
+        async function loadDetailedClaims() {
+            try {
+                const res = await fetch(`${API}/claims`);
+                const data = await res.json();
+                const tbody = document.getElementById('claims-table-body');
+                if(!tbody) return;
+                tbody.innerHTML = data.map(c => {
+                    const reason = c.rainfall < 50 ? "Low Rainfall (Drought)" : "Normal Rainfall";
+                    const statusClass = c.claim_status === 'Approved' ? 'badge-success' : 'badge-info';
+                    return `<tr><td>${c.claim_id}</td><td>${c.farmer_name}</td><td>${c.district}</td><td><span class="badge ${statusClass}">${c.claim_status}</span></td><td>${c.rainfall}mm</td><td>${reason}</td><td>₹${Number(c.payout_amount || 0).toLocaleString('en-IN')}</td></tr>`;
+                }).join('');
+            } catch (e) {}
+        }
+
+        async function loadDetailedTrends() {
+            try {
+                const res = await fetch(`${API}/prices`);
+                const data = await res.json();
+                const tbody = document.getElementById('trends-table-body');
+                if(!tbody) return;
+                tbody.innerHTML = data.map(t => {
+                    const statusClass = t.Price_Status === 'NORMAL' ? 'badge-success' : 'badge-danger';
+                    return `<tr><td style="font-weight:600;">${t.Crop_Name}</td><td>${t.District}</td><td>₹${t.Modal_Price}</td><td>₹${t.MSP}</td><td><span class="badge ${statusClass}">${t.Price_Status}</span></td></tr>`;
+                }).join('');
+            } catch (e) {}
+        }
+
+        async function loadSchemeChart() {
+            try {
+                const res = await fetch(`${API}/schemes`);
+                const data = await res.json();
+                const ctx = document.getElementById('schemeChart');
+                if(!ctx) return;
+                if (schemeChartInstance) schemeChartInstance.destroy();
+                schemeChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.map(r => r.Scheme_Name),
+                        datasets: [{
+                            data: data.map(r => r.Farmers_Enrolled),
+                            backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#0ea5e9', '#ec4899'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { plugins: { legend: { position: 'bottom' } }, cutout: '70%' }
+                });
+            } catch (e) {}
+        }
+
+        async function syncRealTimeData() {
+            const btn = document.getElementById('sync-btn');
+            const icon = document.getElementById('sync-icon');
+            btn.disabled = true; icon.classList.add('fa-spin');
+            
+            try {
+                const res = await fetch(`${API}/sync`, { method: 'POST' });
+                const d = await res.json();
+                if (res.ok) { 
+                    alert(`Data synced! Weather updated for ${d.stats.weather} districts.`); 
+                    init(); 
+                } else {
+                    if (confirm("Live API key not set. Would you like to simulate a low-rainfall event to trigger insurance claims?")) {
+                        simulateLowRainfall();
+                    }
+                }
+            } catch (e) {
+                alert("Server error during synchronization.");
+            } finally { 
+                btn.disabled = false; 
+                icon.classList.remove('fa-spin'); 
+            }
+        }
+
+        async function simulateLowRainfall() {
+            const districts = ["Vidisha", "Nashik", "Hoshangabad"];
+            const district = districts[Math.floor(Math.random() * districts.length)];
+            const payload = {
+                date: new Date().toISOString().split('T')[0],
+                district: district,
+                rainfall: (Math.random() * 40).toFixed(1),
+                temperature: (25 + Math.random() * 10).toFixed(1)
+            };
+
+            try {
+                const res = await fetch(`${API}/weather`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const d = await res.json();
+                alert(`Simulation Triggered: ${d.message}`);
+                init();
+            } catch (e) { console.error("Simulation failed", e); }
+        }
+
+        setInterval(() => {
+            if (!document.hidden) {
+                loadStats();
+                loadFarmerAnalysis();
+            }
+        }, 10000);
+
+        init();
+    </script>
+</body>
+</html>
